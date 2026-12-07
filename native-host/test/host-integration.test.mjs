@@ -37,6 +37,9 @@ test("native host bridges CLI commands and records replayable events", {
     );
     await assert.rejects(control(socketPath, "managedScripts.list"), /has not been approved/);
     await assert.rejects(control(socketPath, "arc.spaces.list"), /has not been approved/);
+    await assert.rejects(control(socketPath, "arc.space.focus"), /has not been approved/);
+    await assert.rejects(control(socketPath, "arc.access.request"), /has not been approved/);
+    await assert.rejects(execFileAsync(process.execPath, [cliPath, "arc-request-access"], { env }), /interactive terminal/);
     child.stdin.write(encodeNativeMessage({
       type: "host.request",
       id: "open-folder-without-consent",

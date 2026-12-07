@@ -230,6 +230,8 @@ Native Messaging host <-> Chromium Bridge extension <-> Chromium APIs
         +-> optional providers, including Arc Spaces through JXA on macOS
 ```
 
+Ordinary tabs in Arc use the Chromium extension. Arc Spaces require macOS Automation permission. `arc_list_spaces` and `arc_focus_space` report missing permission without prompting. To request it, run `chromium-bridge arc-request-access` in an interactive terminal and confirm there. After a denial, review the native host's access to Arc under System Settings > Privacy & Security > Automation.
+
 There is no HTTP server or listening TCP port. Chromium launches the native host over stdin/stdout; local clients use a private Unix socket on macOS or an authenticated named pipe on Windows.
 
 Node.js runs the Native Messaging host, CLI, installer, tests, and MCP server. It is not a web server and does not expose a network port. The installer uses a compatible system Node.js or a private verified runtime; it does not install Node globally. Every client launches the MCP server from the stable runtime directory by absolute path, so plugin caches and client working directories do not matter.

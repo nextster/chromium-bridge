@@ -18,6 +18,7 @@ test("MCP server exposes Chromium and provider tools over the control socket", {
   let connections = 0;
   let nextTabId = 90;
   const extensionCommands = [];
+  const arcRequests = [];
   const managedRequests = [];
   const controlServer = net.createServer(socket => {
     connections += 1;
@@ -35,8 +36,10 @@ test("MCP server exposes Chromium and provider tools over the control socket", {
         } else if (request.method === "providers.list") {
           result = [{ id: "arc", available: true, capabilities: ["spaces.list", "space.focus"] }];
         } else if (request.method === "arc.spaces.list") {
+          arcRequests.push(request);
           result = { running: true, windows: [{ id: 1, spaces: [{ id: "space-1", title: "Work", tabs: [] }] }] };
         } else if (request.method === "arc.space.focus") {
+          arcRequests.push(request);
           result = { focused: true, spaceId: request.params.spaceId };
         } else if (request.method?.startsWith("managedScripts.")) {
           managedRequests.push({ method: request.method, params: request.params || {} });
@@ -156,7 +159,8 @@ test("MCP server exposes Chromium and provider tools over the control socket", {
   await waitUntil(() => responses.length === 5);
   const response = id => responses.find(item => item.id === id);
   assert.equal(response(1).result.serverInfo.name, "chromium-bridge");
-  assert.equal(response(1).result.serverInfo.version, "0.7.5");
+  assert.equal(response(1).result.serverInfo.version, "0.7.6");
+  assert.match(response(1).result.instructions, /Call arc_list_spaces only for a task that needs Arc Spaces/);
   assert.ok(response(2).result.tools.some(tool => tool.name === "snapshot"));
   assert.ok(response(2).result.tools.some(tool => tool.name === "browser_flow"));
   assert.ok(response(2).result.tools.some(tool => tool.name === "scroll"));
@@ -164,6 +168,7 @@ test("MCP server exposes Chromium and provider tools over the control socket", {
   assert.ok(response(2).result.tools.some(tool => tool.name === "close_agent_tabs"));
   assert.ok(response(2).result.tools.some(tool => tool.name === "reload_extension"));
   assert.ok(response(2).result.tools.some(tool => tool.name === "arc_list_spaces"));
+  assert.ok(!response(2).result.tools.some(tool => tool.name.startsWith("arc_") && tool.name.includes("access")));
   assert.ok(response(2).result.tools.some(tool => tool.name === "purge_captures"));
   for (const name of ["managed_script_list", "managed_script_get", "managed_script_upsert", "managed_script_enable", "managed_script_remove"]) {
     assert.ok(response(2).result.tools.some(tool => tool.name === name));
@@ -240,9 +245,10 @@ test("MCP server exposes Chromium and provider tools over the control socket", {
     params: { tabId: 42 }
   });
 
+  assert.deepEqual(arcRequests, []);
   writeToolCall(child, 12, "providers", {});
-  writeToolCall(child, 13, "arc_list_spaces", {});
-  writeToolCall(child, 14, "arc_focus_space", { spaceId: "space-1" });
+  writeToolCall(child, 13, "arc_list_spaces", { allowPrompt: true });
+  writeToolCall(child, 14, "arc_focus_space", { spaceId: "space-1", allowPrompt: true });
   await waitUntil(() => responses.length === 14);
   assert.match(response(12).result.content[0].text, /"id":"arc"/);
   assert.match(response(13).result.content[0].text, /"title":"Work"/);
@@ -250,6 +256,7 @@ test("MCP server exposes Chromium and provider tools over the control socket", {
     focused: true,
     spaceId: "space-1"
   });
+  assert.deepEqual(arcRequests.map(request => request.params), [{}, { spaceId: "space-1" }]);
 
   writeToolCall(child, 15, "browser_flow", {
     tabId: 42,

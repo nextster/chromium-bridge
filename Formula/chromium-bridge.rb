@@ -1,8 +1,8 @@
 class ChromiumBridge < Formula
   desc "Local agent bridge for user-authorized Chromium browsers"
   homepage "https://github.com/nextster/chromium-bridge"
-  url "https://github.com/nextster/chromium-bridge/releases/download/v0.7.5/chromium-bridge-0.7.5.tar.gz"
-  sha256 "1d36e32fbd0402da7612d803f6d25be97df020cd8d1bbaf3472d7f4fb07990e0"
+  url "https://github.com/nextster/chromium-bridge/releases/download/v0.7.6/chromium-bridge-0.7.6.tar.gz"
+  sha256 "54202255ab4dad326e885864c916c5dc0d1aa80a1ac9bfea62a16d2a23d86cef"
   license "MIT"
 
   depends_on :macos

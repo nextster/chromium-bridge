@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import process from "node:process";
+import { createInterface } from "node:readline/promises";
 import { connectControl, controlEndpoint } from "./control-endpoint.mjs";
 import { INSTALL_MESSAGE, readinessStep } from "./readiness.mjs";
 
@@ -30,6 +31,19 @@ async function main(name, argv) {
       return print(await request("arc.spaces.list"));
     case "arc-focus-space":
       return print(await request("arc.space.focus", { spaceId: required(argv[0], "space id") }));
+    case "arc-request-access": {
+      if (!process.stdin.isTTY || !process.stdout.isTTY) {
+        throw new Error("Request Arc automation access from an interactive terminal.");
+      }
+      const terminal = createInterface({ input: process.stdin, output: process.stdout });
+      try {
+        const answer = await terminal.question("Ask macOS to allow Chromium Bridge to control Arc? [y/N] ");
+        if (answer.trim().toLowerCase() !== "y") return;
+      } finally {
+        terminal.close();
+      }
+      return print(await request("arc.access.request"));
+    }
     case "tabs":
       return print(await extension("tabs.list"));
     case "active":
@@ -212,6 +226,7 @@ function usage() {
   chromium-bridge providers
   chromium-bridge arc-spaces
   chromium-bridge arc-focus-space <space-id>
+  chromium-bridge arc-request-access
   chromium-bridge tabs
   chromium-bridge active
   chromium-bridge navigate <url> [tabId]
