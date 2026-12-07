@@ -49,14 +49,14 @@ const consequential = {
 const tools = [
   tool("status", "Troubleshoot Chromium Bridge availability and capture state. Routine page work should start with snapshot instead.", {}, readOnly),
   tool("reload_extension", "Reload Chromium Bridge after its local files are updated. The bridge disconnects briefly while the browser restarts the extension.", {}, browserMutation),
-  tool("providers", "List optional browser-specific providers and their capabilities.", {}, readOnly),
-  tool("arc_list_spaces", "List Arc windows, Spaces, and their tabs without changing focus.", {}, readOnly),
-  tool("arc_focus_space", "Focus an Arc Space. This changes the user's visible browser context, so use it only when explicitly requested.", {
+  tool("providers", "Discover optional browser-specific capabilities when a task explicitly needs them.", {}, readOnly),
+  tool("arc_list_spaces", "Inspect Arc-specific Spaces and their contents. For ordinary tabs use list_tabs and new_tab. This call leaves focus unchanged and reports missing macOS permission without prompting.", {}, readOnly),
+  tool("arc_focus_space", "Focus an Arc Space only when the user explicitly requests the focus change. Reports missing macOS permission without prompting.", {
     spaceId: stringProperty("Arc Space id returned by arc_list_spaces.")
   }, consequential, ["spaceId"]),
-  tool("list_tabs", "List Chromium tabs, including active and pinned state. Before opening a known site, reuse a matching inactive tab when practical and prefer a pinned match.", {}, readOnly),
+  tool("list_tabs", "List ordinary browser tabs through the Chromium extension, including in Arc. Before opening a known site, reuse a matching inactive tab when practical and prefer a pinned match.", {}, readOnly),
   tool("active_tab", "Return compact metadata for the active browser tab. Skip this when snapshot is needed because snapshot already includes it.", {}, readOnly),
-  tool("new_tab", "Open an agent-owned browser tab in the background by default. First reuse a matching inactive tab from list_tabs when practical; set active=true only when the user explicitly asked to see it.", {
+  tool("new_tab", "Open an ordinary agent-owned browser tab through the Chromium extension, including in Arc. Use list_tabs when looking for a reusable tab. Opens in the background unless the user explicitly requests active=true.", {
     url: stringProperty("URL to open. Omit for a blank tab."),
     active: booleanProperty("Whether the new tab becomes active. Defaults to false.")
   }, browserMutation),
@@ -254,7 +254,7 @@ async function handleLine(line) {
           protocolVersion: message.params?.protocolVersion || DEFAULT_PROTOCOL_VERSION,
           capabilities: { tools: { listChanged: false } },
           serverInfo: { name: SERVER_NAME, version: SERVER_VERSION },
-          instructions: "Use Chromium Bridge for webpage interaction. Before opening a known site, reuse a matching inactive tab and prefer a pinned match; never take over the user's active tab. Open new tabs in the background unless explicitly asked otherwise, reuse explicit tabIds, and close only agent-created tabs when done. Start routine work with snapshot; skip status and active_tab unless diagnosing or requesting metadata only."
+          instructions: "Use Chromium Bridge for webpage interaction. For ordinary tab lookup, searches, and opening tabs in any browser including Arc, use the extension tools list_tabs, new_tab, and navigate. Call arc_list_spaces only for a task that needs Arc Spaces. Before opening a known site, reuse a matching inactive tab and prefer a pinned match. Keep the user's active tab unchanged, open new tabs in the background unless explicitly asked otherwise, reuse explicit tabIds, and close only agent-created tabs when done. Start inspection of the current page with snapshot. Reserve status for diagnostics and active_tab for metadata-only tasks."
         });
         return;
       case "notifications/initialized":

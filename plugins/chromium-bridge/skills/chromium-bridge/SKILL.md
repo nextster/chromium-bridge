@@ -54,10 +54,10 @@ Prefer the fewest semantically complete tool calls. Independent read-only operat
 ## Browser Providers
 
 - Call `providers` only when browser-specific capabilities are relevant.
-- Arc adds `arc_list_spaces` and `arc_focus_space` through its macOS scripting provider.
-- `arc_list_spaces` is read-only. `arc_focus_space` changes the user's visible context and must be used only when the user explicitly asks for that focus change.
+- For ordinary tab lookup, searches, and opening tabs in Arc, use the extension tools `list_tabs`, `new_tab`, and `navigate`.
+- Call `arc_list_spaces` only when the task needs Arc Spaces or their contents. Call `arc_focus_space` only when the user explicitly requests the focus change.
+- Both Spaces calls report missing macOS Automation permission without prompting. If the user wants to enable Spaces access, they can run `chromium-bridge arc-request-access` and confirm in their terminal. Continue routine browser work through the extension.
 - Arc Favorites and tabs in hidden Spaces may lack a normal numeric Chromium `tabId`. Do not focus a Space merely to reuse one; open a background Chromium tab when no reusable numeric tab is available.
-- Normal tabs and page operations use Chromium extension APIs and are not Arc-specific.
 
 ## Safety
 

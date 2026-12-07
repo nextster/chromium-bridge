@@ -13,7 +13,7 @@ import {
   unlink,
   writeFile
 } from "node:fs/promises";
-import { arcProviderInfo, focusArcSpace, listArcSpaces } from "./arc-provider.mjs";
+import { arcProviderInfo, focusArcSpace, listArcSpaces, requestArcAccess } from "./arc-provider.mjs";
 import { atomicWriteFile } from "./atomic-file.mjs";
 import { EXTENSION_ORIGIN, NATIVE_HOST_NAME, PRODUCT_VERSION } from "./constants.mjs";
 import { controlEndpoint, createControlToken, createServerHandshake } from "./control-endpoint.mjs";
@@ -226,6 +226,9 @@ async function handleControlRequest(request) {
     case "arc.space.focus":
       requireBrowserConsent();
       return focusArcSpace(requiredString(params.spaceId, "spaceId"));
+    case "arc.access.request":
+      requireBrowserConsent();
+      return requestArcAccess();
     case "events.list": {
       requireBrowserConsent();
       const limit = positiveInteger(params.limit, 100, 1000);
