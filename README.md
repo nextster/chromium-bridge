@@ -215,6 +215,20 @@ Example CLI upsert:
 
 Disabling a script retains its canonical record but unregisters it. Removing a script deletes both its record and its Bridge-owned registration. Revoking Chromium Bridge browser consent unregisters all Bridge-managed scripts while preserving their records for restoration after consent is granted again.
 
+#### Example for a game rendered in a worker
+
+[2048 animation control](examples/2048-animations.js) adds a reversible tile animation switch to a managed script. Use only `https://play2048.co/*`, select `MAIN` and `document_start`, and include the example in the script before the following code. The page can see code running in `MAIN`. Keep secrets out of it.
+
+```js
+const animation = create2048AnimationButton();
+document.addEventListener("DOMContentLoaded", () => {
+  // For an existing autoplay panel, append the button to that panel instead.
+  document.body.prepend(animation);
+}, { once: true });
+```
+
+Reload the game once after saving. The button starts in **Animation: On** once the renderer connects. Switching affects only that tab and keeps the current game. The example uses the site's own instant tile modes and imports its original modules without DevTools or network overrides. It depends on the site's internal renderer. If the expected worker or renderer is absent, the button stays disabled.
+
 ## Architecture
 
 ```text
